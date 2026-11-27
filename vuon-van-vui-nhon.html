@@ -2068,32 +2068,22 @@
 
         <div style="margin-bottom:10px;">
           <div style="font-size:0.85rem;font-weight:800;margin-bottom:6px;">🔤 Nguyên âm:</div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            ${['a','ă','â','e','ê','i','o','ô','ơ','u','ư','y'].map(v=>
-            `<button onclick="SpeechEngine.speakLetter('${v}')"
-              style="padding:6px 10px;border-radius:10px;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.15);color:white;font-weight:800;cursor:pointer;font-size:0.9rem;">${v}</button>`
-            ).join('')}
-          </div>
+          <div id="audiolab-vowels" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
         </div>
 
         <div style="margin-bottom:10px;">
           <div style="font-size:0.85rem;font-weight:800;margin-bottom:6px;">🔡 Phụ âm đơn:</div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            ${['b','c','d','đ','g','h','k','l','m','n','p','r','s','t','v','x'].map(c=>
-            `<button onclick="SpeechEngine.speakLetter('${c}')"
-              style="padding:6px 10px;border-radius:10px;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.15);color:white;font-weight:800;cursor:pointer;font-size:0.9rem;">${c}</button>`
-            ).join('')}
-          </div>
+          <div id="audiolab-consonants" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <div style="font-size:0.85rem;font-weight:800;margin-bottom:6px;">🧩 Phụ âm ghép (ch, tr, th...):</div>
+          <div id="audiolab-digraphs" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
         </div>
 
         <div style="margin-bottom:10px;">
           <div style="font-size:0.85rem;font-weight:800;margin-bottom:6px;">🎵 Vần đôi:</div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            ${['ai','ao','oi','ôi','ơi','ua','ia','eo','âu','ay'].map(v=>
-            `<button onclick="SpeechEngine.speakSyllable('${v}')"
-              style="padding:6px 10px;border-radius:10px;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.15);color:white;font-weight:800;cursor:pointer;font-size:0.9rem;">${v}</button>`
-            ).join('')}
-          </div>
+          <div id="audiolab-diphthongs" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
         </div>
 
         <div style="margin-bottom:10px;">
@@ -2174,11 +2164,14 @@
     const DATA = {
       vowels: ['a', 'ă', 'â', 'e', 'ê', 'i', 'o', 'ô', 'ơ', 'u', 'ư', 'y'],
       consonants: ['b', 'c', 'd', 'đ', 'g', 'h', 'k', 'l', 'm', 'n', 'p', 'q', 'r', 's', 't', 'v', 'x'],
+      digraphs: ['ch', 'tr', 'th', 'ph', 'nh', 'ng', 'ngh', 'gh', 'kh', 'gi', 'qu'],
       phonetics: {
-        'a': 'a', 'ă': 'ă', 'â': 'â', 'e': 'e', 'ê': 'ê', 'i': 'i', 'o': 'o', 'ô': 'ô', 'ơ': 'ơ',
+        'a': 'a', 'ă': 'á', 'â': 'ớ', 'e': 'e', 'ê': 'ê', 'i': 'i', 'o': 'o', 'ô': 'ô', 'ơ': 'ơ',
         'u': 'u', 'ư': 'ư', 'y': 'y',
         'b': 'bờ', 'c': 'cờ', 'd': 'dờ', 'đ': 'đờ', 'g': 'gờ', 'h': 'hờ', 'k': 'ca', 'l': 'lờ',
-        'm': 'mờ', 'n': 'nờ', 'p': 'pờ', 'q': 'quy', 'r': 'rờ', 's': 'sờ', 't': 'tờ', 'v': 'vờ', 'x': 'xờ'
+        'm': 'mờ', 'n': 'nờ', 'p': 'pờ', 'q': 'cu', 'r': 'rờ', 's': 'sờ', 't': 'tờ', 'v': 'vờ', 'x': 'xờ',
+        'ch': 'chờ', 'tr': 'trờ', 'th': 'thờ', 'ph': 'phờ', 'nh': 'nhờ', 'ng': 'ngờ', 'ngh': 'ngờ',
+        'gh': 'gờ', 'kh': 'khờ', 'gi': 'giờ', 'qu': 'quờ'
       },
       tones: [
         { mark: '', name: 'Không dấu', symbol: '—', desc: 'không dấu' },
@@ -2198,6 +2191,10 @@
         { parts: ['m', 'e'], word: 'me', meaning: 'me (cây me)', emoji: '🌳', pronunciation: 'mờ e me' },
         { parts: ['n', 'o'], word: 'no', meaning: 'no (ăn no)', emoji: '😋', pronunciation: 'nờ o no' },
         { parts: ['l', 'ô'], word: 'lô', meaning: 'lô (lô đất)', emoji: '🏠', pronunciation: 'lờ ô lô' },
+        { parts: ['ch', 'a'], word: 'cha', meaning: 'cha (bố)', emoji: '👨', pronunciation: 'chờ a cha' },
+        { parts: ['th', 'ơ'], word: 'thơ', meaning: 'thơ (bài thơ)', emoji: '📖', pronunciation: 'thờ ơ thơ' },
+        { parts: ['tr', 'e'], word: 'tre', meaning: 'tre (cây tre)', emoji: '🎋', pronunciation: 'trờ e tre' },
+        { parts: ['nh', 'o'], word: 'nho', meaning: 'nho (quả nho)', emoji: '🍇', pronunciation: 'nhờ o nho' },
       ],
       toneWords: [
         { base: 'ca', tone: 'sắc', toneIdx: 2, result: 'cá', emoji: '🐟', pronunciation: 'cờ a ca sắc cá' },
@@ -2309,18 +2306,19 @@
     // Dùng để chuyển ký tự/vần -> chuỗi phát âm sư phạm
     // =====================================================
     const PHONETIC_MAP = {
-      // Phụ âm đầu (đọc tên âm, không đọc tên chữ cái ABC tiếng Anh)
+      // Phụ âm đầu & phụ âm ghép (đọc tên âm, không đọc tên chữ cái ABC tiếng Anh)
       'b': 'bờ', 'c': 'cờ', 'd': 'dờ', 'đ': 'đờ', 'g': 'gờ', 'gh': 'gờ', 'h': 'hờ',
-      'k': 'ca', 'l': 'lờ', 'm': 'mờ', 'n': 'nờ', 'p': 'pờ', 'ph': 'phờ', 'q': 'cu',
+      'k': 'ca', 'l': 'lờ', 'm': 'mờ', 'n': 'nờ', 'p': 'pờ', 'ph': 'phờ', 'q': 'cu', 'qu': 'quờ',
       'r': 'rờ', 's': 'sờ', 't': 'tờ', 'tr': 'trờ', 'v': 'vờ', 'x': 'xờ',
       'ch': 'chờ', 'nh': 'nhờ', 'ng': 'ngờ', 'ngh': 'ngờ', 'th': 'thờ', 'gi': 'giờ', 'kh': 'khờ',
-      // Nguyên âm đơn – phát âm tự nhiên, không thêm "ngắn"/"dài"
-      'a': 'a', 'ă': 'ă', 'â': 'â', 'e': 'e', 'ê': 'ê',
+      // Nguyên âm đơn – dùng âm đọc bảng chữ cái tiếng Việt chuẩn (a, á, ớ, o, ô, ơ...) để TTS vi-VN phát âm rõ từng âm
+      'a': 'a', 'ă': 'á', 'â': 'ớ', 'e': 'e', 'ê': 'ê',
       'i': 'i', 'o': 'o', 'ô': 'ô', 'ơ': 'ơ', 'u': 'u', 'ư': 'ư', 'y': 'y',
-      // Vần đôi phổ biến (đọc nguyên âm ghép)
+      // Vần đôi & vần ghép phổ biến
       'ai': 'ai', 'ao': 'ao', 'au': 'au', 'âu': 'âu', 'ay': 'ay', 'ây': 'ây',
-      'eo': 'eo', 'êu': 'êu', 'ia': 'ia', 'oi': 'oi', 'ôi': 'ôi', 'ơi': 'ơi',
-      'ua': 'ua', 'ưa': 'ưa', 'ui': 'ui', 'ưi': 'ưi', 'oa': 'oa', 'oe': 'oe',
+      'eo': 'eo', 'êu': 'êu', 'ia': 'ia', 'iê': 'iê', 'oi': 'oi', 'ôi': 'ôi', 'ơi': 'ơi',
+      'ua': 'ua', 'ưa': 'ưa', 'ui': 'ui', 'ưi': 'ưi', 'oa': 'oa', 'oe': 'oe', 'uê': 'uê', 'uy': 'uy',
+      'ươ': 'ươ', 'uô': 'uô',
       // Thanh điệu – đọc tên dấu ngắn gọn, không thêm "thanh ..."
       'không dấu': 'không dấu', 'huyền': 'huyền', 'sắc': 'sắc',
       'hỏi': 'hỏi', 'ngã': 'ngã', 'nặng': 'nặng',
@@ -2917,6 +2915,24 @@
         ? `✅ Giọng đọc: ${SpeechEngine._selectedVoice.name} (${SpeechEngine._selectedVoice.lang})`
         : '⚠️ Chưa tìm thấy giọng vi-VN — hệ thống dùng giọng mặc định của trình duyệt';
 
+      // Render các nút Audio Lab (thay cho template HTML tĩnh trước đó)
+      const renderLabBtns = (id, list, isSyllable = false) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = '';
+        list.forEach(item => {
+          const btn = document.createElement('button');
+          btn.textContent = item;
+          btn.style.cssText = 'padding:6px 12px;border-radius:10px;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.15);color:white;font-weight:800;cursor:pointer;font-size:0.95rem;';
+          btn.onclick = () => isSyllable ? SpeechEngine.speakSyllable(item) : SpeechEngine.speakLetter(item);
+          el.appendChild(btn);
+        });
+      };
+      renderLabBtns('audiolab-vowels', DATA.vowels);
+      renderLabBtns('audiolab-consonants', DATA.consonants);
+      renderLabBtns('audiolab-digraphs', DATA.digraphs);
+      renderLabBtns('audiolab-diphthongs', ['ai', 'ao', 'oi', 'ôi', 'ơi', 'ua', 'ia', 'eo', 'âu', 'ay', 'oa', 'oe', 'uê', 'uy'], true);
+
       // Progress rows
       const rows = document.getElementById('parent-progress-rows');
       rows.innerHTML = '';
@@ -2962,6 +2978,8 @@
         { sequence: ['m', 'n', 'o', 'ô', 'ơ'], missing: [1, 3], options: ['n', 'ô', 'a', 'u', 'p'] },
         { sequence: ['h', 'i', 'k', 'l', 'm'], missing: [2], options: ['k', 'x', 'n', 'g'] },
         { sequence: ['t', 'u', 'ư', 'v', 'x'], missing: [0, 2], options: ['t', 'ư', 'n', 'b', 'x'] },
+        { sequence: ['ch', 'gh', 'kh', 'nh', 'ph'], missing: [0, 3], options: ['ch', 'nh', 'tr', 'th', 'b'] },
+        { sequence: ['th', 'tr', 'ng', 'gi', 'qu'], missing: [0, 1], options: ['th', 'tr', 'ch', 'ph', 'kh'] },
       ],
       pIdx: 0,
       solved: 0,
@@ -3191,7 +3209,7 @@
       },
 
       pickTarget() {
-        const all = [...DATA.vowels, ...DATA.consonants.slice(0, 8)];
+        const all = [...DATA.vowels, ...DATA.consonants.slice(0, 8), ...DATA.digraphs.slice(0, 6)];
         this.currentTarget = all[Math.floor(Math.random() * all.length)];
         const banner = document.getElementById('g3-prompt-banner');
         banner.textContent = `🔊 Hãy bấm vào bong bóng chữ "${this.currentTarget.toUpperCase()}"!`;
@@ -3202,7 +3220,7 @@
         const area = document.getElementById('g3-area');
         if (!area || area.querySelectorAll('.bubble').length >= 10) return;
 
-        const all = [...DATA.vowels, ...DATA.consonants.slice(0, 10)];
+        const all = [...DATA.vowels, ...DATA.consonants.slice(0, 10), ...DATA.digraphs.slice(0, 6)];
         // 40% chance of target
         const letter = Math.random() < 0.4 ? this.currentTarget : all[Math.floor(Math.random() * all.length)];
         const size = 70 + Math.random() * 40;
@@ -3529,7 +3547,7 @@
           btn.onclick = () => this.pickChoice(opt, pad, padIdx, btn);
           choices.appendChild(btn);
         });
-        SpeechEngine.speak(`Ghép ${pad.vowels[0]} và ${pad.vowels[1]} thành gì?`);
+        SpeechEngine.speak(`Ghép ${ph(pad.vowels[0])} và ${ph(pad.vowels[1])} thành gì?`);
       },
 
       pickChoice(val, pad, padIdx, btn) {
